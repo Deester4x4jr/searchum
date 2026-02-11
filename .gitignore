@@ -1,0 +1,60 @@
+# Go build artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+*.prof
+*.log
+
+# Go workspace files
+go.work
+go.work.sum
+
+# Binary build output
+/bin/
+/dist/
+/build/
+/vendor/
+
+# Go modules
+vendor/
+
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+.bzr/
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# Environment and secret files
+.env
+.env.local
+.env.*.local
+.envrc
+.secrets/
+*.key
+*.pem
+*.crt
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# OpenSpec (already covered but keep for completeness)
+.opencode/node_modules/
+.opencode/bun.lock

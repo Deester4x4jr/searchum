@@ -1,0 +1,1290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Forum Search — Modern Results UI (Mock)</title>
+  <style>
+    :root{
+      --bg: #0b1020;
+      --panel: rgba(255,255,255,0.06);
+      --panel-2: rgba(255,255,255,0.08);
+      --border: rgba(255,255,255,0.10);
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.62);
+      --muted2: rgba(255,255,255,0.48);
+      --accent: #67e8f9;
+      --accent2: #a78bfa;
+      --good: #34d399;
+      --warn: #fbbf24;
+      --bad: #fb7185;
+      --shadow: 0 16px 60px rgba(0,0,0,0.45);
+      --radius: 16px;
+      --radius2: 22px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+
+    *{ box-sizing: border-box; }
+    html, body{ height: 100%; }
+    body{
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(900px 550px at 18% 10%, rgba(103,232,249,0.16), transparent 55%),
+        radial-gradient(900px 650px at 85% 25%, rgba(167,139,250,0.14), transparent 60%),
+        radial-gradient(900px 650px at 60% 105%, rgba(52,211,153,0.08), transparent 60%),
+        var(--bg);
+    }
+
+    /* App shell */
+    .app{
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    /* Top bar */
+    .topbar{
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11,16,32,0.72);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner{
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width: 220px;
+    }
+    .logo{
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background:
+        linear-gradient(135deg, rgba(103,232,249,0.9), rgba(167,139,250,0.9));
+      box-shadow: 0 10px 30px rgba(103,232,249,0.12), 0 10px 30px rgba(167,139,250,0.10);
+    }
+    .brand .title{
+      font-weight: 650;
+      letter-spacing: 0.2px;
+      line-height: 1.1;
+    }
+    .brand .subtitle{
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .searchbar{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+    }
+    .searchbar input{
+      width: 100%;
+      min-width: 260px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .searchbar input::placeholder{ color: rgba(255,255,255,0.42); }
+
+    .pillrow{
+      display:flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items:center;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+      color: rgba(255,255,255,0.82);
+      font-size: 12px;
+      cursor: pointer;
+      user-select:none;
+      transition: transform .08s ease, background .12s ease, border-color .12s ease;
+    }
+    .pill:hover{ transform: translateY(-1px); background: rgba(255,255,255,0.09); }
+    .pill[aria-pressed="true"]{
+      background: rgba(103,232,249,0.14);
+      border-color: rgba(103,232,249,0.34);
+      color: rgba(255,255,255,0.94);
+    }
+    .pill .dot{
+      width: 8px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.24);
+    }
+
+    .actions{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:flex-end;
+    }
+    .btn{
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.90);
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      cursor:pointer;
+      transition: transform .08s ease, background .12s ease, border-color .12s ease;
+      white-space: nowrap;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      background: rgba(255,255,255,0.10);
+      border-color: rgba(255,255,255,0.22);
+    }
+    .btn.primary{
+      background: rgba(103,232,249,0.14);
+      border-color: rgba(103,232,249,0.30);
+    }
+    .btn.primary:hover{ background: rgba(103,232,249,0.20); }
+
+    .select{
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.90);
+      padding: 9px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      outline: none;
+      cursor:pointer;
+    }
+
+    /* Main grid: left rail / results / preview */
+    .content{
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 16px 18px 20px;
+      display: grid;
+      grid-template-columns: 280px 1fr 420px;
+      gap: 14px;
+      align-items: start;
+      height: calc(100vh - 78px);
+    }
+
+    .panel{
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel-header{
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.10);
+      display:flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .panel-header h3{
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: 0.2px;
+      font-weight: 650;
+      color: rgba(255,255,255,0.90);
+    }
+    .panel-header .hint{
+      font-size: 12px;
+      color: var(--muted2);
+      font-family: var(--mono);
+    }
+    .panel-body{ padding: 14px; }
+
+    /* Left rail sections */
+    .section{
+      display:flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .label{
+      font-size: 12px;
+      color: var(--muted);
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      gap: 10px;
+    }
+    .label .mini{
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted2);
+    }
+
+    .chipgrid{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip{
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+      font-size: 12px;
+      color: rgba(255,255,255,0.86);
+      cursor:pointer;
+      user-select:none;
+      transition: transform .08s ease, background .12s ease, border-color .12s ease;
+    }
+    .chip:hover{ transform: translateY(-1px); background: rgba(255,255,255,0.09); }
+    .chip[aria-pressed="true"]{
+      background: rgba(167,139,250,0.16);
+      border-color: rgba(167,139,250,0.34);
+    }
+
+    .hr{
+      height: 1px;
+      background: rgba(255,255,255,0.10);
+      margin: 10px 0;
+    }
+
+    /* Results list */
+    .results-header{
+      display:flex;
+      align-items:flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.10);
+    }
+    .results-header .meta{
+      display:flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .results-header .meta .big{
+      font-size: 14px;
+      font-weight: 650;
+    }
+    .results-header .meta .small{
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .list{
+      padding: 10px;
+      display:flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: calc(100vh - 170px);
+      overflow:auto;
+    }
+
+    .card{
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.06);
+      border-radius: var(--radius);
+      padding: 12px 12px 11px;
+      cursor:pointer;
+      transition: transform .08s ease, background .12s ease, border-color .12s ease;
+      position: relative;
+    }
+    .card:hover{
+      transform: translateY(-1px);
+      background: rgba(255,255,255,0.09);
+      border-color: rgba(255,255,255,0.18);
+    }
+    .card[aria-selected="true"]{
+      border-color: rgba(103,232,249,0.34);
+      background: rgba(103,232,249,0.10);
+      box-shadow: 0 0 0 1px rgba(103,232,249,0.14) inset;
+    }
+
+    .row{
+      display:flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items:flex-start;
+    }
+
+    .titleline{
+      display:flex;
+      gap: 10px;
+      align-items:flex-start;
+      min-width: 0;
+      flex: 1;
+    }
+    .favicon{
+      width: 22px;
+      height: 22px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.14);
+      display:grid;
+      place-items:center;
+      font-size: 12px;
+      color: rgba(255,255,255,0.80);
+      flex: 0 0 auto;
+    }
+    .titleblock{ min-width:0; }
+    .titleblock a{
+      color: rgba(255,255,255,0.94);
+      text-decoration: none;
+      font-weight: 650;
+      font-size: 13.5px;
+      line-height: 1.25;
+      display:block;
+      max-width: 100%;
+      overflow:hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .titleblock a:hover{ text-decoration: underline; }
+
+    .subline{
+      margin-top: 6px;
+      display:flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items:center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .url{
+      font-family: var(--mono);
+      font-size: 11px;
+      color: rgba(255,255,255,0.54);
+      overflow:hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .snippet{
+      margin-top: 9px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: rgba(255,255,255,0.72);
+      display:-webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow:hidden;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.18);
+      color: rgba(255,255,255,0.86);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .badge strong{ font-family: var(--mono); font-size: 11px; }
+    .badge.year{ border-color: rgba(103,232,249,0.30); background: rgba(103,232,249,0.10); }
+    .badge.year.dim{ border-color: rgba(255,255,255,0.10); background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.68); }
+    .badge.match{ border-color: rgba(52,211,153,0.34); background: rgba(52,211,153,0.12); }
+    .badge.old{ border-color: rgba(251,191,36,0.34); background: rgba(251,191,36,0.12); }
+    .badge.new{ border-color: rgba(103,232,249,0.34); background: rgba(103,232,249,0.12); }
+
+    .kbd{
+      font-family: var(--mono);
+      font-size: 11px;
+      color: rgba(255,255,255,0.70);
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.22);
+      padding: 3px 7px;
+      border-radius: 8px;
+    }
+
+    /* Preview panel */
+    .preview{
+      height: 100%;
+      display:flex;
+      flex-direction: column;
+    }
+    .preview-top{
+      padding: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.10);
+      display:flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .preview-title{
+      font-weight: 700;
+      font-size: 13.5px;
+      line-height: 1.25;
+    }
+    .preview-title a{ color: rgba(255,255,255,0.94); text-decoration: none; }
+    .preview-title a:hover{ text-decoration: underline; }
+    .preview-meta{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items:center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .preview-body{
+      padding: 14px;
+      display:flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow:auto;
+      max-height: calc(100vh - 170px);
+    }
+
+    .callout{
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.22);
+      padding: 12px;
+      color: rgba(255,255,255,0.78);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .callout strong{ color: rgba(255,255,255,0.92); }
+    .quickactions{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .quickactions .btn{
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .muted{ color: var(--muted); }
+    .hidden{ display:none !important; }
+
+    /* Responsive */
+    @media (max-width: 1220px){
+      .content{ grid-template-columns: 280px 1fr; }
+      .preview.panel{ display:none; }
+    }
+    @media (max-width: 880px){
+      .content{ grid-template-columns: 1fr; height: auto; }
+      .left.panel{ order: 2; }
+      .results.panel{ order: 1; }
+      .topbar-inner{ grid-template-columns: 1fr; }
+      .actions{ justify-content:flex-start; flex-wrap: wrap; }
+      .searchbar input{ min-width: 140px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div style="display:flex; gap:14px; align-items:center; min-width:0;">
+          <div class="brand">
+            <div class="logo"></div>
+            <div>
+              <div class="title">Forum Search</div>
+              <div class="subtitle">Domain-scoped lookbacks with a modern UI</div>
+            </div>
+          </div>
+
+          <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:10px;">
+            <div class="searchbar">
+              <span class="kbd">/</span>
+              <input id="q" value="LED Headlamps" placeholder="Search (e.g. “LED headlamps 2017 1500”)…" />
+              <button class="btn primary" id="runBtn">Search</button>
+            </div>
+
+            <div class="pillrow" aria-label="Active query chips">
+              <div class="pill" aria-pressed="true" data-chip="forums">
+                <span class="dot" style="background: rgba(103,232,249,0.8)"></span>
+                Forums
+              </div>
+              <div class="pill" aria-pressed="true" data-chip="reddit">
+                <span class="dot" style="background: rgba(251,113,133,0.8)"></span>
+                Reddit
+              </div>
+              <div class="pill" aria-pressed="true" data-chip="ram1500">
+                <span class="dot" style="background: rgba(52,211,153,0.8)"></span>
+                Ram 1500
+              </div>
+              <div class="pill" aria-pressed="false" data-chip="year2017">
+                <span class="dot" style="background: rgba(255,255,255,0.24)"></span>
+                Emphasize 2017
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <select class="select" id="sort">
+            <option value="relevance">Sort: Relevance</option>
+            <option value="date">Sort: Date</option>
+          </select>
+          <button class="btn" id="clearFilters">Clear filters</button>
+          <button class="btn" id="saveSearch">Save search</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="content">
+      <!-- Left rail -->
+      <div class="panel left">
+        <div class="panel-header">
+          <h3>Filters</h3>
+          <div class="hint">scopes</div>
+        </div>
+        <div class="panel-body">
+          <div class="section">
+            <div class="label">
+              <span>Target year</span>
+              <span class="mini" id="yearHint">focus: 2017</span>
+            </div>
+            <div class="chipgrid" id="yearChips">
+              <div class="chip" data-year="2017" aria-pressed="true">2017</div>
+              <div class="chip" data-year="2016" aria-pressed="false">2016</div>
+              <div class="chip" data-year="2018" aria-pressed="false">2018</div>
+              <div class="chip" data-year="2021" aria-pressed="false">2021</div>
+              <div class="chip" data-year="2023" aria-pressed="false">2023</div>
+              <div class="chip" data-year="2025" aria-pressed="false">2025</div>
+            </div>
+            <div class="muted" style="font-size:12px; line-height:1.45;">
+              Results will show a <strong>Year badge</strong> pulled from the snippet (e.g. “May 3, 2023”). If a post mentions <strong>2017</strong>, we’ll flag it as a <strong>Model-year match</strong>.
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="section">
+            <div class="label">
+              <span>Sources</span>
+              <span class="mini" id="sourceCount">auto</span>
+            </div>
+            <div class="chipgrid" id="sourceChips">
+              <!-- filled by JS -->
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="section">
+            <div class="label">
+              <span>Quick filters</span>
+              <span class="mini">tags</span>
+            </div>
+            <div class="chipgrid">
+              <div class="chip" data-tag="forum" aria-pressed="true">Forum thread</div>
+              <div class="chip" data-tag="reddit" aria-pressed="false">Reddit</div>
+              <div class="chip" data-tag="howto" aria-pressed="false">How-to</div>
+              <div class="chip" data-tag="alfaobd" aria-pressed="false">AlfaOBD</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="panel results">
+        <div class="results-header">
+          <div class="meta">
+            <div class="big" id="resultHeadline">Results</div>
+            <div class="small" id="resultMeta">Parsing from Google CSE markup…</div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="kbd">↑</span><span class="kbd">↓</span>
+            <span class="muted" style="font-size:12px;">navigate</span>
+          </div>
+        </div>
+
+        <div class="list" id="resultsList" role="listbox" aria-label="Search results list">
+          <!-- filled by JS -->
+        </div>
+      </div>
+
+      <!-- Preview -->
+      <div class="panel preview" id="previewPanel">
+        <div class="preview-top">
+          <div class="preview-title" id="previewTitle">Select a result</div>
+          <div class="preview-meta" id="previewMeta">
+            <span class="badge year dim"><strong>YEAR</strong> —</span>
+            <span class="badge"><strong>SOURCE</strong> —</span>
+          </div>
+        </div>
+
+        <div class="preview-body">
+          <div class="callout">
+            <strong>Design intent:</strong> This panel becomes your “inspection window.”  
+            In a real implementation you can:
+            <ul style="margin:8px 0 0 18px; padding:0; color: rgba(255,255,255,0.72);">
+              <li>Show extracted fields (date, model years mentioned, key terms).</li>
+              <li>Offer actions (save, tag, copy, open, exclude domain).</li>
+              <li>Optionally render a lightweight preview (not an iframe, unless you enjoy CSP pain).</li>
+            </ul>
+          </div>
+
+          <div class="quickactions">
+            <button class="btn" id="openBtn" disabled>Open</button>
+            <button class="btn" id="copyBtn" disabled>Copy link</button>
+            <button class="btn primary" id="saveBtn" disabled>Save result</button>
+            <button class="btn" id="excludeBtn" disabled>Exclude source</button>
+          </div>
+
+          <div class="callout" id="previewSnippet">
+            <strong>Snippet:</strong> —
+          </div>
+
+          <div class="callout" id="yearInsight">
+            <strong>Year insight:</strong> —
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===========================================================
+       SOURCE MARKUP (your Google CSE results DOM)
+       In your real page, this is the live CSE container. Here it’s
+       embedded and hidden so we can demo the “intercept + re-render”
+       pattern.
+       =========================================================== -->
+  <div id="googleResultsSource" class="hidden">
+    <!-- PASTE / KEEP the original structure here as the source-of-truth -->
+    <div class="gsc-results-wrapper-nooverlay gsc-results-wrapper-visible">
+      <div class="gsc-positioningWrapper">
+        <div class="gsc-tabsArea">
+          <div aria-label="refinement" role="tab" class="gsc-tabHeader gsc-inline-block gsc-tabhActive">Web</div>
+          <span class="gs-spacer"> </span>
+          <div aria-label="refinement" role="tab" class="gsc-tabHeader gsc-inline-block gsc-tabhInactive" tabindex="0">Image</div>
+          <span class="gs-spacer"> </span>
+        </div>
+      </div>
+
+      <div class="gsc-above-wrapper-area">
+        <table cellspacing="0" cellpadding="0" role="presentation" class="gsc-above-wrapper-area-container">
+          <tbody>
+            <tr>
+              <td class="gsc-result-info-container">
+                <div class="gsc-result-info" id="resInfo-0">About 104,000 results (0.27 seconds)</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="gsc-wrapper">
+        <div class="gsc-resultsbox-visible">
+          <div class="gsc-resultsRoot gsc-tabData gsc-tabdActive">
+            <div class="gsc-results gsc-webResult">
+              <div class="gsc-expansionArea">
+
+                <!-- RESULT 1 -->
+                <div class="gsc-webResult gsc-result">
+                  <div class="gs-webResult gs-result">
+                    <div class="gsc-thumbnail-inside">
+                      <div class="gs-title">
+                        <a class="gs-title" href="https://www.ramforum.com/threads/led-headlamps.199627/" target="_blank" dir="ltr">
+                          <b>LED headlamps</b> | RamForum.com
+                        </a>
+                      </div>
+                    </div>
+                    <div class="gsc-url-top">
+                      <div class="gs-visibleUrl gs-visibleUrl-short" dir="ltr">www.ramforum.com</div>
+                      <div class="gs-visibleUrl gs-visibleUrl-long" dir="ltr">https://www.ramforum.com/threads/<b>led</b>-<b>headlamps</b>.199627/</div>
+                    </div>
+                    <div class="gsc-table-result">
+                      <div class="gsc-table-cell-snippet-close">
+                        <div class="gs-bidi-start-align gs-snippet" dir="ltr">
+                          May 3, 2023 <b>...</b> "9011's will work on the lowbeam for the 2016+ but for the 2013-2015 years...
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- RESULT 2 -->
+                <div class="gsc-webResult gsc-result">
+                  <div class="gs-webResult gs-result">
+                    <div class="gsc-thumbnail-inside">
+                      <div class="gs-title">
+                        <a class="gs-title" href="https://www.ramforum.com/threads/warlock-led-headlamps.198167/" target="_blank" dir="ltr">
+                          Warlock <b>LED Headlamps</b> | RamForum.com
+                        </a>
+                      </div>
+                    </div>
+                    <div class="gsc-url-top">
+                      <div class="gs-visibleUrl gs-visibleUrl-short" dir="ltr">www.ramforum.com</div>
+                      <div class="gs-visibleUrl gs-visibleUrl-long" dir="ltr">https://www.ramforum.com/threads/warlock-<b>led</b>-<b>headlamps</b>.198167/</div>
+                    </div>
+                    <div class="gsc-table-result">
+                      <div class="gsc-table-cell-snippet-close">
+                        <div class="gs-bidi-start-align gs-snippet" dir="ltr">
+                          Mar 8, 2023 <b>...</b> I have a 2014 with the quad halogen headlights...
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- RESULT 3 -->
+                <div class="gsc-webResult gsc-result">
+                  <div class="gs-webResult gs-result">
+                    <div class="gsc-thumbnail-inside">
+                      <div class="gs-title">
+                        <a class="gs-title" href="https://www.ramforum.com/threads/which-led-headlamps.178688/" target="_blank" dir="ltr">
+                          Which <b>LED headlamps</b>? | RamForum.com
+                        </a>
+                      </div>
+                    </div>
+                    <div class="gsc-url-top">
+                      <div class="gs-visibleUrl gs-visibleUrl-short" dir="ltr">www.ramforum.com</div>
+                      <div class="gs-visibleUrl gs-visibleUrl-long" dir="ltr">https://www.ramforum.com/threads/which-<b>led</b>-<b>headlamps</b>.178688/</div>
+                    </div>
+                    <div class="gsc-table-result">
+                      <div class="gsc-table-cell-snippet-close">
+                        <div class="gs-bidi-start-align gs-snippet" dir="ltr">
+                          Jun 25, 2021 <b>...</b> I have been using the Sylvania H11B...
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- RESULT 4 (mentions 2017 in text to show match behavior) -->
+                <div class="gsc-webResult gsc-result">
+                  <div class="gs-webResult gs-result">
+                    <div class="gsc-thumbnail-inside">
+                      <div class="gs-title">
+                        <a class="gs-title" href="https://www.ramforum.com/threads/better-aftermarket-headlamps.217876/" target="_blank" dir="ltr">
+                          Better aftermarket <b>headlamps</b>? | RamForum.com
+                        </a>
+                      </div>
+                    </div>
+                    <div class="gsc-url-top">
+                      <div class="gs-visibleUrl gs-visibleUrl-short" dir="ltr">www.ramforum.com</div>
+                      <div class="gs-visibleUrl gs-visibleUrl-long" dir="ltr">https://www.ramforum.com/threads/better-aftermarket-<b>headlamps</b>.217876/</div>
+                    </div>
+                    <div class="gsc-table-result">
+                      <div class="gsc-table-cell-snippet-close">
+                        <div class="gs-bidi-start-align gs-snippet" dir="ltr">
+                          May 7, 2025 <b>...</b> For a 2017 Ram 1500 — are there aftermarket LED assemblies that won’t throw errors?
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- RESULT 5 (ramforumz) -->
+                <div class="gsc-webResult gsc-result">
+                  <div class="gs-webResult gs-result">
+                    <div class="gsc-thumbnail-inside">
+                      <div class="gs-title">
+                        <a class="gs-title" href="https://www.ramforumz.com/threads/led-headlights.222099/?u=126569" target="_blank" dir="ltr">
+                          <b>LED</b> Headlights | DODGE RAM FORUM
+                        </a>
+                      </div>
+                    </div>
+                    <div class="gsc-url-top">
+                      <div class="gs-visibleUrl gs-visibleUrl-short" dir="ltr">www.ramforumz.com</div>
+                      <div class="gs-visibleUrl gs-visibleUrl-long" dir="ltr">https://www.ramforumz.com/threads/<b>led</b>-<b>headlights</b>.222099/?u=126569</div>
+                    </div>
+                    <div class="gsc-table-result">
+                      <div class="gsc-table-cell-snippet-close">
+                        <div class="gs-bidi-start-align gs-snippet" dir="ltr">
+                          Apr 13, 2022 <b>...</b> First time trying LED headlamps. Bulb type is 9005...
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ------------------------------
+    // Mock “intercept + re-render” layer
+    // ------------------------------
+
+    const state = {
+      targetYear: 2017,
+      sources: new Set(),
+      sourceFilter: null,  // e.g. "www.ramforum.com"
+      results: [],
+      selectedIndex: -1,
+      emphasize2017: false
+    };
+
+    const els = {
+      q: document.getElementById('q'),
+      runBtn: document.getElementById('runBtn'),
+      sort: document.getElementById('sort'),
+      resultsList: document.getElementById('resultsList'),
+      resultHeadline: document.getElementById('resultHeadline'),
+      resultMeta: document.getElementById('resultMeta'),
+      sourceChips: document.getElementById('sourceChips'),
+      sourceCount: document.getElementById('sourceCount'),
+      yearHint: document.getElementById('yearHint'),
+      yearChips: document.getElementById('yearChips'),
+      clearFilters: document.getElementById('clearFilters'),
+
+      previewTitle: document.getElementById('previewTitle'),
+      previewMeta: document.getElementById('previewMeta'),
+      previewSnippet: document.getElementById('previewSnippet'),
+      yearInsight: document.getElementById('yearInsight'),
+
+      openBtn: document.getElementById('openBtn'),
+      copyBtn: document.getElementById('copyBtn'),
+      saveBtn: document.getElementById('saveBtn'),
+      excludeBtn: document.getElementById('excludeBtn'),
+    };
+
+    function text(el){
+      if(!el) return '';
+      return (el.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function stripTags(html){
+      const div = document.createElement('div');
+      div.innerHTML = html;
+      return text(div);
+    }
+
+    function parseDateYearFromSnippet(snippetText){
+      // Looks for: "May 3, 2023" / "Jun 25, 2021" / "Apr 13, 2022"
+      const m = snippetText.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},\s+(\d{4})\b/i);
+      if(!m) return null;
+      return { year: Number(m[2]), raw: m[0] };
+    }
+
+    function extractMentionedYears(t){
+      // lightweight: find 4-digit years 2000-2099
+      const years = new Set();
+      const matches = t.match(/\b(20\d{2})\b/g);
+      if(matches) matches.forEach(y => years.add(Number(y)));
+      return Array.from(years).sort((a,b)=>a-b);
+    }
+
+    function domainFromUrl(u){
+      try { return new URL(u).host; } catch { return ''; }
+    }
+
+    function faviconLetter(domain){
+      const d = (domain || '').replace(/^www\./,'');
+      return d ? d[0].toUpperCase() : '?';
+    }
+
+    function recencyBadge(year){
+      if(!year) return { label: 'YEAR —', className: 'year dim' };
+      const nowYear = new Date().getFullYear();
+      const age = nowYear - year;
+      if(age <= 2) return { label: `YEAR ${year}`, className: 'year new' };
+      if(age <= 6) return { label: `YEAR ${year}`, className: 'year' };
+      return { label: `YEAR ${year}`, className: 'year old' };
+    }
+
+    function buildResultObject(resultEl){
+      // Title + URL
+      const a = resultEl.querySelector('a.gs-title');
+      const url = a?.getAttribute('href') || '';
+      const title = stripTags(a?.innerHTML || '');
+
+      // Snippet
+      const snipEl = resultEl.querySelector('.gs-snippet');
+      const snippet = stripTags(snipEl?.innerHTML || text(snipEl));
+
+      // Visible URL (domain)
+      const visibleShort = text(resultEl.querySelector('.gs-visibleUrl-short')) || domainFromUrl(url);
+
+      // Date/year from snippet
+      const dateInfo = parseDateYearFromSnippet(snippet);
+      const postedYear = dateInfo?.year ?? null;
+
+      // Mentioned years (useful for model-year emphasis)
+      const mentionedYears = extractMentionedYears(`${title} ${snippet}`);
+      const mentionsTarget = mentionedYears.includes(state.targetYear);
+
+      // Heuristic "type"
+      const isReddit = visibleShort.includes('reddit.com') || url.includes('reddit.com');
+      const kind = isReddit ? 'reddit' : 'forum';
+
+      return {
+        title,
+        url,
+        domain: visibleShort,
+        snippet,
+        postedYear,
+        postedDateRaw: dateInfo?.raw ?? null,
+        mentionedYears,
+        mentionsTarget,
+        kind
+      };
+    }
+
+    function parseGoogleMarkup(){
+      const root = document.querySelector('#googleResultsSource .gsc-expansionArea');
+      if(!root) return [];
+
+      const nodes = Array.from(root.querySelectorAll('.gsc-webResult.gsc-result'));
+      const results = nodes
+        .map(buildResultObject)
+        .filter(r => r.url && r.title);
+
+      // sources
+      state.sources = new Set(results.map(r => r.domain));
+      return results;
+    }
+
+    function applyFilters(results){
+      let out = results.slice();
+
+      if(state.sourceFilter){
+        out = out.filter(r => r.domain === state.sourceFilter);
+      }
+
+      // Example tag filters: only show forum if that chip is pressed
+      // (Keeping simple: always allow both unless user disables via quick chips)
+      const forumChip = document.querySelector('.chip[data-tag="forum"]');
+      const redditChip = document.querySelector('.chip[data-tag="reddit"]');
+      const showForum = forumChip?.getAttribute('aria-pressed') === 'true';
+      const showReddit = redditChip?.getAttribute('aria-pressed') === 'true';
+
+      if(!showForum) out = out.filter(r => r.kind !== 'forum');
+      if(!showReddit) out = out.filter(r => r.kind !== 'reddit');
+
+      // Sort
+      if(els.sort.value === 'date'){
+        out.sort((a,b) => (b.postedYear || 0) - (a.postedYear || 0));
+      }
+      return out;
+    }
+
+    function renderSourceChips(){
+      els.sourceChips.innerHTML = '';
+      const domains = Array.from(state.sources).sort();
+
+      domains.forEach(domain => {
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        chip.textContent = domain;
+        chip.setAttribute('aria-pressed', String(state.sourceFilter === domain));
+        chip.addEventListener('click', () => {
+          state.sourceFilter = (state.sourceFilter === domain) ? null : domain;
+          renderAll();
+        });
+        els.sourceChips.appendChild(chip);
+      });
+
+      els.sourceCount.textContent = `${domains.length} domains`;
+    }
+
+    function yearBadges(r){
+      const badges = [];
+
+      // Posted year (from snippet date)
+      const b = recencyBadge(r.postedYear);
+      badges.push(`<span class="badge ${b.className}"><strong>${b.label}</strong></span>`);
+
+      // Target year match (mentions 2017 somewhere)
+      if(r.mentionsTarget){
+        badges.push(`<span class="badge match"><strong>MODEL</strong> mentions ${state.targetYear}</span>`);
+      } else if (state.emphasize2017) {
+        // if you explicitly want to emphasize 2017, show "no match" for quick scanning
+        badges.push(`<span class="badge"><strong>MODEL</strong> no ${state.targetYear}</span>`);
+      }
+
+      // Source
+      badges.push(`<span class="badge"><strong>SRC</strong> ${r.domain.replace(/^www\./,'')}</span>`);
+
+      return badges.join(' ');
+    }
+
+    function highlightTitle(title, query){
+      // lightweight highlighting: emphasize query tokens
+      const tokens = query.split(/\s+/).filter(Boolean).slice(0,6);
+      if(tokens.length === 0) return title;
+
+      let out = title;
+      tokens.forEach(t => {
+        const safe = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(`(${safe})`, 'ig');
+        out = out.replace(re, '<span style="color: rgba(103,232,249,0.95)">$1</span>');
+      });
+      return out;
+    }
+
+    function renderResultsList(filtered){
+      els.resultsList.innerHTML = '';
+      if(filtered.length === 0){
+        const empty = document.createElement('div');
+        empty.className = 'callout';
+        empty.innerHTML = `<strong>No results.</strong> Try clearing filters or changing sort.`;
+        els.resultsList.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((r, idx) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.setAttribute('role','option');
+        card.setAttribute('tabindex','0');
+        card.setAttribute('aria-selected', String(idx === state.selectedIndex));
+
+        const prettyUrl = r.url.replace(/^https?:\/\//,'');
+        const titleHTML = highlightTitle(r.title, els.q.value);
+
+        card.innerHTML = `
+          <div class="row">
+            <div class="titleline">
+              <div class="favicon" title="${r.domain}">${faviconLetter(r.domain)}</div>
+              <div class="titleblock">
+                <a href="${r.url}" target="_blank" rel="noopener noreferrer">${titleHTML}</a>
+                <div class="subline">
+                  ${yearBadges(r)}
+                </div>
+                <div class="url">${prettyUrl}</div>
+              </div>
+            </div>
+            <div class="muted" style="font-size:12px; text-align:right; white-space:nowrap;">
+              ${r.postedDateRaw ? r.postedDateRaw : ''}
+            </div>
+          </div>
+          <div class="snippet">${r.snippet || ''}</div>
+        `;
+
+        card.addEventListener('click', () => selectResult(filtered, idx));
+        card.addEventListener('keydown', (e) => {
+          if(e.key === 'Enter') selectResult(filtered, idx);
+        });
+
+        els.resultsList.appendChild(card);
+      });
+    }
+
+    function setPreviewEnabled(enabled){
+      els.openBtn.disabled = !enabled;
+      els.copyBtn.disabled = !enabled;
+      els.saveBtn.disabled = !enabled;
+      els.excludeBtn.disabled = !enabled;
+    }
+
+    function selectResult(list, idx){
+      state.selectedIndex = idx;
+      const r = list[idx];
+      if(!r) return;
+
+      const domain = r.domain.replace(/^www\./,'');
+      const year = r.postedYear || '—';
+      const mentions = r.mentionedYears.length ? r.mentionedYears.join(', ') : 'none detected';
+
+      els.previewTitle.innerHTML = `<a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.title}</a>`;
+
+      const yBadge = r.postedYear
+        ? `<span class="badge year"><strong>YEAR</strong> ${year}</span>`
+        : `<span class="badge year dim"><strong>YEAR</strong> —</span>`;
+
+      const mBadge = r.mentionsTarget
+        ? `<span class="badge match"><strong>MODEL</strong> mentions ${state.targetYear}</span>`
+        : (state.emphasize2017 ? `<span class="badge"><strong>MODEL</strong> no ${state.targetYear}</span>` : '');
+
+      els.previewMeta.innerHTML = `
+        ${yBadge}
+        <span class="badge"><strong>SRC</strong> ${domain}</span>
+        ${mBadge}
+      `;
+
+      els.previewSnippet.innerHTML = `<strong>Snippet:</strong> ${r.snippet || '—'}`;
+
+      const yearNote = r.mentionsTarget
+        ? `This result explicitly references <strong>${state.targetYear}</strong> somewhere in the title/snippet. Great candidate for model-year-specific relevance.`
+        : `Detected year mentions: <strong>${mentions}</strong>. This may still be useful, but doesn’t obviously call out <strong>${state.targetYear}</strong>.`;
+
+      els.yearInsight.innerHTML = `<strong>Year insight:</strong> ${yearNote}`;
+
+      setPreviewEnabled(true);
+
+      // wire up actions
+      els.openBtn.onclick = () => window.open(r.url, '_blank', 'noopener');
+      els.copyBtn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(r.url);
+          els.copyBtn.textContent = 'Copied!';
+          setTimeout(()=> els.copyBtn.textContent='Copy link', 900);
+        } catch {
+          alert('Clipboard not available in this environment.');
+        }
+      };
+      els.excludeBtn.onclick = () => {
+        state.sourceFilter = r.domain;
+        renderAll();
+      };
+      els.saveBtn.onclick = () => {
+        els.saveBtn.textContent = 'Saved!';
+        setTimeout(()=> els.saveBtn.textContent='Save result', 900);
+      };
+
+      renderAll();
+    }
+
+    function renderAll(){
+      // Parse (in real life, you’d do this on updates via MutationObserver)
+      state.results = parseGoogleMarkup();
+
+      // Source chips
+      renderSourceChips();
+
+      // Filters + sort
+      const filtered = applyFilters(state.results);
+
+      // Results meta
+      const resInfo = document.querySelector('#googleResultsSource #resInfo-0')?.textContent?.trim() || '';
+      els.resultHeadline.textContent = `Results for “${els.q.value}”`;
+      els.resultMeta.textContent = resInfo ? `${resInfo} • showing ${filtered.length}` : `Showing ${filtered.length} results`;
+
+      // List
+      renderResultsList(filtered);
+
+      // Maintain preview selection validity
+      if(state.selectedIndex < 0 || state.selectedIndex >= filtered.length){
+        state.selectedIndex = -1;
+      }
+
+      // Update selected card aria
+      Array.from(els.resultsList.querySelectorAll('.card')).forEach((c, i) => {
+        c.setAttribute('aria-selected', String(i === state.selectedIndex));
+      });
+    }
+
+    // ------------------------------
+    // Interactions
+    // ------------------------------
+    // Year chip toggles (left rail)
+    document.getElementById('yearChips').addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip[data-year]');
+      if(!chip) return;
+
+      const year = Number(chip.getAttribute('data-year'));
+      state.targetYear = year;
+
+      // set pressed states
+      Array.from(document.querySelectorAll('.chip[data-year]')).forEach(c => {
+        c.setAttribute('aria-pressed', String(Number(c.getAttribute('data-year')) === year));
+      });
+
+      els.yearHint.textContent = `focus: ${state.targetYear}`;
+      renderAll();
+    });
+
+    // Quick tag chips
+    document.querySelectorAll('.chip[data-tag]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const isPressed = chip.getAttribute('aria-pressed') === 'true';
+        chip.setAttribute('aria-pressed', String(!isPressed));
+        renderAll();
+      });
+    });
+
+    // Emphasize 2017 pill (top)
+    document.querySelector('.pill[data-chip="year2017"]').addEventListener('click', (e) => {
+      const pill = e.currentTarget;
+      const isPressed = pill.getAttribute('aria-pressed') === 'true';
+      pill.setAttribute('aria-pressed', String(!isPressed));
+      state.emphasize2017 = !isPressed;
+      renderAll();
+    });
+
+    // Sort
+    els.sort.addEventListener('change', renderAll);
+
+    // Clear filters
+    els.clearFilters.addEventListener('click', () => {
+      state.sourceFilter = null;
+      state.selectedIndex = -1;
+      // reset quick tag chips
+      document.querySelector('.chip[data-tag="forum"]').setAttribute('aria-pressed','true');
+      document.querySelector('.chip[data-tag="reddit"]').setAttribute('aria-pressed','false');
+      document.querySelector('.chip[data-tag="howto"]').setAttribute('aria-pressed','false');
+      document.querySelector('.chip[data-tag="alfaobd"]').setAttribute('aria-pressed','false');
+      renderAll();
+    });
+
+    // Keyboard nav: / focuses search, arrows navigate results
+    window.addEventListener('keydown', (e) => {
+      if(e.key === '/' && document.activeElement !== els.q){
+        e.preventDefault();
+        els.q.focus();
+        els.q.select();
+      }
+
+      const cards = Array.from(els.resultsList.querySelectorAll('.card'));
+      if(cards.length === 0) return;
+
+      if(e.key === 'ArrowDown'){
+        e.preventDefault();
+        const next = Math.min((state.selectedIndex < 0 ? 0 : state.selectedIndex + 1), cards.length - 1);
+        cards[next].scrollIntoView({ block: 'nearest' });
+        cards[next].click();
+      }
+      if(e.key === 'ArrowUp'){
+        e.preventDefault();
+        const prev = Math.max((state.selectedIndex <= 0 ? 0 : state.selectedIndex - 1), 0);
+        cards[prev].scrollIntoView({ block: 'nearest' });
+        cards[prev].click();
+      }
+    });
+
+    // Mock “Search” button: in real life, this triggers the CSE query.
+    els.runBtn.addEventListener('click', () => {
+      // For the mock, just re-render (in real life, you’d set the CSE query and wait for DOM update)
+      state.selectedIndex = -1;
+      setPreviewEnabled(false);
+      els.previewTitle.textContent = 'Select a result';
+      els.previewSnippet.innerHTML = '<strong>Snippet:</strong> —';
+      els.yearInsight.innerHTML = '<strong>Year insight:</strong> —';
+      renderAll();
+    });
+
+    // MutationObserver hook (for real life)
+    // You’d observe the actual live CSE container and call renderAll() on updates.
+    // Here we wire it to the hidden source just to show the pattern.
+    const obsTarget = document.querySelector('#googleResultsSource .gsc-resultsbox-visible');
+    if(obsTarget){
+      const mo = new MutationObserver(() => renderAll());
+      mo.observe(obsTarget, { subtree: true, childList: true, characterData: true });
+    }
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>
